@@ -29,7 +29,7 @@ class M3uSyncService
         // Évite le timeout PHP 30s lors d'un import synchrone depuis Filament
         @set_time_limit(300);
 
-        if (DB::connection()->getDriverName() === 'sqlite') {
+        if (DB::connection()->getDriverName() === 'sqlite' && DB::transactionLevel() === 0) {
             DB::statement('PRAGMA temp_store = MEMORY');
         }
 
