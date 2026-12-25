@@ -8,6 +8,28 @@ import '../models/auth_models.dart';
 
 enum AuthStatus { loading, unauthenticated, authenticated }
 
+class VisioAnnouncement {
+  const VisioAnnouncement({
+    required this.enabled,
+    required this.title,
+    required this.message,
+  });
+
+  final bool enabled;
+  final String title;
+  final String message;
+
+  bool get shouldShow => enabled && (title.isNotEmpty || message.isNotEmpty);
+
+  factory VisioAnnouncement.fromJson(Map<String, dynamic> json) {
+    return VisioAnnouncement(
+      enabled: json['enabled'] == true,
+      title: (json['title'] ?? '').toString(),
+      message: (json['message'] ?? '').toString(),
+    );
+  }
+}
+
 class AuthState {
   const AuthState({
     required this.status,
@@ -15,6 +37,7 @@ class AuthState {
     this.subscription,
     this.maxDevices = 2,
     this.catalogVersion = 1,
+    this.announcement,
     this.parentalUnlocked = false,
     this.errorMessage,
   });
@@ -24,6 +47,7 @@ class AuthState {
   final VisioSubscription? subscription;
   final int maxDevices;
   final int catalogVersion;
+  final VisioAnnouncement? announcement;
   final bool parentalUnlocked;
   final String? errorMessage;
 
@@ -37,6 +61,7 @@ class AuthState {
     bool clearSubscription = false,
     int? maxDevices,
     int? catalogVersion,
+    VisioAnnouncement? announcement,
     bool? parentalUnlocked,
     String? errorMessage,
     bool clearError = false,
@@ -47,6 +72,7 @@ class AuthState {
       subscription: clearSubscription ? null : (subscription ?? this.subscription),
       maxDevices: maxDevices ?? this.maxDevices,
       catalogVersion: catalogVersion ?? this.catalogVersion,
+      announcement: announcement ?? this.announcement,
       parentalUnlocked: parentalUnlocked ?? this.parentalUnlocked,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -80,6 +106,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
           ? VisioSubscription.fromJson(subJson)
           : null;
 
+      final annJson = data['announcement'];
+      final announcement = annJson is Map<String, dynamic>
+          ? VisioAnnouncement.fromJson(annJson)
+          : state.announcement;
+
       state = state.copyWith(
         status: AuthStatus.authenticated,
         user: user,
@@ -87,6 +118,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         clearSubscription: subscription == null,
         maxDevices: (data['max_devices'] as num?)?.toInt() ?? state.maxDevices,
         catalogVersion: (data['catalog_version'] as num?)?.toInt() ?? state.catalogVersion,
+        announcement: announcement,
         clearError: true,
       );
     } catch (e) {

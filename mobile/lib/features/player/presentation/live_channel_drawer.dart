@@ -28,14 +28,36 @@ class LiveChannelDrawer extends ConsumerStatefulWidget {
 }
 
 class _LiveChannelDrawerState extends ConsumerState<LiveChannelDrawer> {
+  static const double _itemExtent = 66.0;
+
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   int? _selectedCategoryId; // null = Toutes, -1 = Favoris
   String _search = '';
+  bool _hasAutoScrolled = false;
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToCurrentChannel(List<TvChannel> list) {
+    if (_hasAutoScrolled) return;
+    final idx = list.indexWhere((c) => c.id == widget.currentChannelId);
+    if (idx < 0) return;
+    _hasAutoScrolled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      // Place 3 à 4 chaînes AVANT la chaîne en cours (ex: 46, 47, 48, 49, [50], 51, 52...)
+      final targetOffset = ((idx - 4) * _itemExtent).clamp(
+        0.0,
+        _scrollController.position.maxScrollExtent,
+      );
+      _scrollController.jumpTo(targetOffset);
+    });
   }
 
   @override
@@ -173,15 +195,20 @@ class _LiveChannelDrawerState extends ConsumerState<LiveChannelDrawer> {
                           );
                         }
 
-                        return ListView.separated(
+                        _scrollToCurrentChannel(list);
+
+                        return ListView.builder(
+                          controller: _scrollController,
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          itemExtent: _itemExtent,
                           itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 4),
                           itemBuilder: (context, index) {
                             final channel = list[index];
                             final isPlaying = channel.id == widget.currentChannelId;
 
-                            return Material(
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Material(
                               color: isPlaying
                                   ? VisioTheme.primary.withValues(alpha: 0.25)
                                   : Colors.white.withValues(alpha: 0.03),
@@ -305,6 +332,7 @@ class _LiveChannelDrawerState extends ConsumerState<LiveChannelDrawer> {
                                   ),
                                 ),
                               ),
+                            ),
                             );
                           },
                         );

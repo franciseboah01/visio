@@ -6,6 +6,7 @@ use App\Models\AppSetting;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -42,6 +43,9 @@ class ManageSettings extends Page implements HasSchemas
             'max_devices_per_user' => AppSetting::maxDevicesPerUser(),
             'currency' => (string) AppSetting::getValue('currency', 'XOF'),
             'payment_instructions' => (string) AppSetting::getValue('payment_instructions', ''),
+            'announcement_enabled' => (bool) AppSetting::getValue('announcement_enabled', true),
+            'announcement_title' => (string) AppSetting::getValue('announcement_title', 'Bienvenue sur Visio TV'),
+            'announcement_message' => (string) AppSetting::getValue('announcement_message', 'Profitez de toutes vos chaînes en direct sur téléphone, Android TV et PC.'),
         ]);
     }
 
@@ -87,6 +91,21 @@ class ManageSettings extends Page implements HasSchemas
                             ->rows(4)
                             ->maxLength(2000),
                     ]),
+                Section::make("Bannière d'annonces (Accueil de l'application)")
+                    ->description("Affiche un bandeau d'annonce ou de promotion en haut de l'écran d'accueil dans l'application.")
+                    ->schema([
+                        Toggle::make('announcement_enabled')
+                            ->label("Afficher la bannière d'annonces")
+                            ->default(true),
+                        TextInput::make('announcement_title')
+                            ->label("Titre de l'annonce")
+                            ->maxLength(120)
+                            ->placeholder('Ex. Nouvelle mise à jour / Match ce soir !'),
+                        Textarea::make('announcement_message')
+                            ->label("Message de l'annonce")
+                            ->rows(3)
+                            ->maxLength(500),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -100,6 +119,9 @@ class ManageSettings extends Page implements HasSchemas
         AppSetting::setValue('max_devices_per_user', (int) $state['max_devices_per_user'], 'integer');
         AppSetting::setValue('currency', trim((string) $state['currency']), 'string');
         AppSetting::setValue('payment_instructions', (string) ($state['payment_instructions'] ?? ''), 'string');
+        AppSetting::setValue('announcement_enabled', (bool) ($state['announcement_enabled'] ?? false), 'boolean');
+        AppSetting::setValue('announcement_title', trim((string) ($state['announcement_title'] ?? '')), 'string');
+        AppSetting::setValue('announcement_message', trim((string) ($state['announcement_message'] ?? '')), 'string');
 
         Notification::make()
             ->title('Paramètres enregistrés')

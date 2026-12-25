@@ -49,6 +49,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _isReconnecting = false;
   bool _showOverlay = true;
   bool _showChannelDrawer = false;
+  bool _isFullscreen = false;
   bool _muted = false;
   double _volume = 100.0;
   double _lastNonZeroVolume = 100.0;
@@ -157,6 +158,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   void dispose() {
+    if (_isFullscreen) {
+      _exitFullscreenSystemUi();
+    }
     _hideTimer?.cancel();
     _stallWatchdogTimer?.cancel();
     _reconnectTimer?.cancel();
@@ -166,6 +170,45 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _keyboardFocusNode.dispose();
     _player.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleFullscreen() async {
+    final next = !_isFullscreen;
+    setState(() => _isFullscreen = next);
+
+    if (next) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      if (!kIsWeb) {
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]);
+      } else {
+        try {
+          await defaultEnterNativeFullscreen();
+        } catch (_) {}
+      }
+    } else {
+      await _exitFullscreenSystemUi();
+      if (kIsWeb) {
+        try {
+          await defaultExitNativeFullscreen();
+        } catch (_) {}
+      }
+    }
+    _scheduleOverlayHide();
+  }
+
+  Future<void> _exitFullscreenSystemUi() async {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    if (!kIsWeb) {
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    }
   }
 
   Future<void> _loadChannel({bool isAutoReconnect = false}) async {
@@ -411,8 +454,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           _scheduleOverlayHide();
         } else if (key == LogicalKeyboardKey.keyM) {
           _toggleMute();
+        } else if (key == LogicalKeyboardKey.keyF) {
+          _toggleFullscreen();
         } else if (key == LogicalKeyboardKey.escape) {
-          Navigator.of(context).pop();
+          if (_isFullscreen) {
+            _toggleFullscreen();
+          } else {
+            Navigator.of(context).pop();
+          }
         } else if (key == LogicalKeyboardKey.select || key == LogicalKeyboardKey.enter) {
           _toggleOverlay();
         }
@@ -629,24 +678,37 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                   onPressed: () => _zap(1),
                                 ),
                                 const Spacer(),
-                                if (_currentChannel.quality != null)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      _currentChannel.quality!.toUpperCase(),
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: VisioTheme.secondary,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_currentChannel.quality != null)
+                                      Container(
+                                        margin: const EdgeInsets.only(right: 6),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          _currentChannel.quality!.toUpperCase(),
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: VisioTheme.secondary,
+                                          ),
+                                        ),
                                       ),
+                                    IconButton(
+                                      tooltip: _isFullscreen ? 'Quitter plein écran (F)' : 'Plein écran (F)',
+                                      icon: Icon(
+                                        _isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                                        color: Colors.white,
+                                        size: 26,
+                                      ),
+                                      onPressed: _toggleFullscreen,
                                     ),
-                                  )
-                                else
-                                  const SizedBox(width: 48),
+                                  ],
+                                ),
                               ],
                             ),
                           ),

@@ -20,6 +20,7 @@ class ChannelsView extends ConsumerStatefulWidget {
 
 class _ChannelsViewState extends ConsumerState<ChannelsView> {
   final _searchController = TextEditingController();
+  bool _announcementDismissed = false;
 
   @override
   void dispose() {
@@ -74,9 +75,65 @@ class _ChannelsViewState extends ConsumerState<ChannelsView> {
     final channelsAsync = ref.watch(channelsProvider);
     final selectedCategoryId = ref.watch(selectedCategoryIdProvider);
     final parentalUnlocked = ref.watch(authProvider.select((s) => s.parentalUnlocked));
+    final announcement = ref.watch(authProvider.select((s) => s.announcement));
 
     return Column(
       children: [
+        if (!_announcementDismissed && announcement != null && announcement.shouldShow)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF312E81), Color(0xFF1E3A8A), Color(0xFF0E7490)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: VisioTheme.secondary.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.campaign_rounded, color: VisioTheme.secondary, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (announcement.title.isNotEmpty)
+                          Text(
+                            announcement.title,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          ),
+                        if (announcement.message.isNotEmpty)
+                          Text(
+                            announcement.message,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Fermer',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close, size: 18, color: Colors.white70),
+                    onPressed: () => setState(() => _announcementDismissed = true),
+                  ),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Row(

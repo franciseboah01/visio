@@ -99,7 +99,7 @@ class ApiClient {
       if (error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.connectionError) {
         return ApiException(
-          'Impossible de joindre le serveur Visio. Vérifiez votre connexion ou l\'adresse API.',
+          'Connexion impossible. Vérifiez votre connexion Internet et réessayez.',
           code: 'NETWORK_ERROR',
         );
       }

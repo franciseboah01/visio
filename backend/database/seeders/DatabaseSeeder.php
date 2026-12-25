@@ -108,6 +108,24 @@ class DatabaseSeeder extends Seeder
                 'type' => 'integer',
                 'description' => 'Version du catalogue TV (incrémentée à chaque modification).',
             ],
+            [
+                'key' => 'announcement_enabled',
+                'value' => true,
+                'type' => 'boolean',
+                'description' => "Active ou masque la bannière d'annonces sur l'accueil.",
+            ],
+            [
+                'key' => 'announcement_title',
+                'value' => 'Bienvenue sur Visio TV',
+                'type' => 'string',
+                'description' => "Titre de la bannière d'annonces.",
+            ],
+            [
+                'key' => 'announcement_message',
+                'value' => 'Profitez de toutes vos chaînes en direct sur téléphone, Android TV et PC.',
+                'type' => 'string',
+                'description' => "Texte de la bannière d'annonces.",
+            ],
         ];
 
         foreach ($settings as $setting) {

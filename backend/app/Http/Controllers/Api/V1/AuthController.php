@@ -156,6 +156,11 @@ class AuthController extends Controller
             ],
             'catalog_version' => (int) AppSetting::getValue('catalog_version', 1),
             'max_devices' => AppSetting::maxDevicesPerUser(),
+            'announcement' => [
+                'enabled' => (bool) AppSetting::getValue('announcement_enabled', true),
+                'title' => (string) AppSetting::getValue('announcement_title', 'Bienvenue sur Visio TV'),
+                'message' => (string) AppSetting::getValue('announcement_message', 'Profitez de toutes vos chaînes en direct sur téléphone, Android TV et PC.'),
+            ],
         ]);
     }
 
