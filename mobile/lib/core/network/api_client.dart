@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/api_config.dart';
 import '../storage/secure_storage.dart';
@@ -34,9 +35,10 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final customUrl = await storage.getCustomApiUrl();
-          if (customUrl != null && customUrl.isNotEmpty) {
-            options.baseUrl = customUrl;
+          if (kDebugMode) {
+            final customUrl = await storage.getCustomApiUrl();
+            options.baseUrl =
+                (customUrl != null && customUrl.isNotEmpty) ? customUrl : ApiConfig.defaultBaseUrl;
           } else {
             options.baseUrl = ApiConfig.defaultBaseUrl;
           }

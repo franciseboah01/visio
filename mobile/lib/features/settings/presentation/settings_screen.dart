@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
-import '../../../core/config/api_config.dart';
-import '../../../core/providers.dart';
 import '../../auth/models/auth_models.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../parental/presentation/parental_pin_dialog.dart';
@@ -29,36 +27,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       _devicesFuture = ref.read(authProvider.notifier).fetchDevices();
     });
-  }
-
-  Future<void> _editApiUrl() async {
-    final storage = ref.read(secureStorageProvider);
-    final current = await storage.getCustomApiUrl() ?? ApiConfig.defaultBaseUrl;
-    final controller = TextEditingController(text: current);
-
-    if (!mounted) return;
-    final saved = await showDialog<String?>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: VisioTheme.surface,
-        title: const Text('Serveur API Visio'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'URL API'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Enregistrer'),
-          ),
-        ],
-      ),
-    );
-
-    if (saved != null) {
-      await storage.saveCustomApiUrl(saved);
-    }
   }
 
   @override
@@ -176,15 +144,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .toList(),
             );
           },
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.dns_outlined),
-            title: const Text('Adresse du serveur API'),
-            subtitle: const Text('Modifier pour pointer vers votre serveur local ou production'),
-            trailing: TextButton(onPressed: _editApiUrl, child: const Text('Configurer')),
-          ),
         ),
       ],
     );

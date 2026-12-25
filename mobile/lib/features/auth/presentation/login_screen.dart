@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
-import '../../../core/config/api_config.dart';
-import '../../../core/providers.dart';
 import '../providers/auth_provider.dart';
 import 'device_limit_dialog.dart';
 
@@ -65,38 +63,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (mounted) {
         setState(() => _loading = false);
       }
-    }
-  }
-
-  Future<void> _configureServer() async {
-    final storage = ref.read(secureStorageProvider);
-    final current = await storage.getCustomApiUrl() ?? ApiConfig.defaultBaseUrl;
-    final controller = TextEditingController(text: current);
-
-    if (!mounted) return;
-    final saved = await showDialog<String?>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: VisioTheme.surface,
-        title: const Text('Adresse du serveur API'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'URL API (ex. http://192.168.1.10:8000/api/v1)',
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Enregistrer'),
-          ),
-        ],
-      ),
-    );
-
-    if (saved != null) {
-      await storage.saveCustomApiUrl(saved);
     }
   }
 
@@ -192,14 +158,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextButton(
                         onPressed: _loading ? null : () => context.go('/register'),
                         child: const Text("Pas encore de compte ? S'inscrire"),
-                      ),
-                      Align(
-                        alignment: Alignment.center,
-                        child: TextButton.icon(
-                          onPressed: _configureServer,
-                          icon: const Icon(Icons.settings_ethernet, size: 16),
-                          label: const Text('Configurer serveur API', style: TextStyle(fontSize: 12)),
-                        ),
                       ),
                     ],
                   ),
